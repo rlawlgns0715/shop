@@ -27,10 +27,13 @@ h1 {
   font-size: 1.05rem;
 }
 
-.product-list {
+.products {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .product-card {
