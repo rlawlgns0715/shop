@@ -1,5 +1,9 @@
+import { filterProducts } from "./search.js";
+
 const productList = document.querySelector("#products");
 const message = createMessageElement();
+const searchInput = document.querySelector("#search");
+const resetButton = document.querySelector("#reset");
 
 fetch("./products.json")
   .then((response) => {
@@ -29,23 +33,26 @@ fetch("./products.json")
       return;
     }
 
-    validProducts.forEach((product) => {
-      const card = document.createElement("li");
-      const image = document.createElement("img");
-      const name = document.createElement("h2");
-      const price = document.createElement("p");
-      const button = document.createElement("button");
-      const productName = String(product.name ?? "");
+    const originalProducts = validProducts;
+    renderProducts(originalProducts);
 
-      card.className = "product-card";
-      image.src = product.image;
-      image.alt = productName;
-      name.textContent = productName;
-      price.textContent = `${product.price.toLocaleString("ko-KR")}원`;
-      button.textContent = `${productName} 담기`;
+    searchInput.addEventListener("input", () => {
+      const filteredProducts = filterProducts(
+        originalProducts,
+        searchInput.value,
+      );
 
-      card.append(image, name, price, button);
-      productList.append(card);
+      renderProducts(filteredProducts);
+      message.textContent =
+        filteredProducts.length === 0
+          ? "검색 결과가 없습니다. 검색 초기화를 눌러 전체 상품을 보세요."
+          : "";
+    });
+
+    resetButton.addEventListener("click", () => {
+      searchInput.value = "";
+      message.textContent = "";
+      renderProducts(originalProducts);
     });
   })
   .catch((error) => {
@@ -56,6 +63,29 @@ fetch("./products.json")
         ? error.message
         : "상품 데이터를 불러오지 못했습니다.";
   });
+
+function renderProducts(products) {
+  productList.replaceChildren();
+
+  products.forEach((product) => {
+    const card = document.createElement("li");
+    const image = document.createElement("img");
+    const name = document.createElement("h2");
+    const price = document.createElement("p");
+    const button = document.createElement("button");
+    const productName = String(product.name ?? "");
+
+    card.className = "product-card";
+    image.src = product.image;
+    image.alt = productName;
+    name.textContent = productName;
+    price.textContent = `${product.price.toLocaleString("ko-KR")}원`;
+    button.textContent = `${productName} 담기`;
+
+    card.append(image, name, price, button);
+    productList.append(card);
+  });
+}
 
 function createMessageElement() {
   const existingMessage = document.querySelector("#message");
