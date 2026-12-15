@@ -29,11 +29,17 @@ h1 {
 
 .products {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+@media (min-width: 800px) {
+  .products {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .product-card {
@@ -64,4 +70,14 @@ h1 {
   color: #2f5d50;
   font-size: 1.1rem;
   font-weight: bold;
+}
+
+.product-card button {
+  min-height: 44px;
+  white-space: normal;
+}
+
+.product-card button:focus-visible {
+  outline: 3px solid #1a56db;
+  outline-offset: 2px;
 }
