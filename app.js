@@ -1,5 +1,10 @@
 import { filterProducts } from "./search.js";
-import { addItem, removeItem, setQuantity } from "./cart.js";
+import {
+  addItem,
+  removeItem,
+  setQuantity,
+  summarize,
+} from "./cart.js";
 
 const productList = document.querySelector("#products");
 const message = createMessageElement();
@@ -116,13 +121,20 @@ function update(change) {
 
 function renderCart() {
   cartList.replaceChildren();
+  const { subtotal, shipping, payable } = summarize(
+    state.cart,
+    [...productsById.values()],
+  );
 
   if (state.cart.length === 0) {
     summary.textContent = "장바구니가 비어 있습니다.";
     return;
   }
 
-  summary.textContent = "";
+  summary.textContent =
+    `소계 ${subtotal.toLocaleString("ko-KR")}원 · ` +
+    `배송비 ${shipping.toLocaleString("ko-KR")}원 · ` +
+    `합계 ${payable.toLocaleString("ko-KR")}원`;
 
   state.cart.forEach((item) => {
     const product = productsById.get(item.productId);
