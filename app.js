@@ -5,6 +5,7 @@ import {
   setQuantity,
   summarize,
 } from "./cart.js";
+import { loadCart, saveCart } from "./storage.js";
 
 const productList = document.querySelector("#products");
 const message = createMessageElement();
@@ -51,7 +52,14 @@ fetch("./products.json")
     originalProducts.forEach((product) => {
       productsById.set(product.id, product);
     });
+    const restoredCart = loadCart(localStorage, originalProducts);
+    state.cart = restoredCart.cart;
+    if (restoredCart.warning) {
+      message.textContent = restoredCart.warning;
+    }
+
     renderProducts(originalProducts);
+    renderCart();
 
     searchInput.addEventListener("input", () => {
       const filteredProducts = filterProducts(
@@ -110,6 +118,7 @@ function renderProducts(products) {
 function update(change) {
   try {
     state.cart = change();
+    saveCart(localStorage, state.cart);
     message.textContent = "";
     renderCart();
   } catch (error) {
