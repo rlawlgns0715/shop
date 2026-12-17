@@ -123,10 +123,12 @@ function update(change) {
     saveCart(localStorage, state.cart);
     message.textContent = "";
     renderCart();
+    return true;
   } catch (error) {
     const errorMessage =
       error instanceof Error ? error.message : String(error);
     message.textContent = `${errorMessage} (1~99 사이의 정수만 입력할 수 있습니다)`;
+    return false;
   }
 }
 
@@ -168,10 +170,14 @@ function renderCart() {
     input.max = "99";
     input.step = "1";
     input.value = String(item.quantity);
-    input.addEventListener("input", () => {
-      update(() =>
+    input.addEventListener("change", () => {
+      const previousQuantity = item.quantity;
+      const succeeded = update(() =>
         setQuantity(state.cart, item.productId, Number(input.value)),
       );
+      if (!succeeded) {
+        input.value = String(previousQuantity);
+      }
     });
     removeButton.type = "button";
     removeButton.textContent = `${productName} 삭제`;
